@@ -1,0 +1,1 @@
+Version 8.4.1.4a: Quell-Simulation nun in separater IndexedDB statt localStorage. Nur im Testrepository index.html ersetzen. JSON-Datei waehlen, Schritte 2-4 ausfuehren, Safari neu starten, Schritt 4 erneut pruefen. Produktive App nicht veraendern. Keine echte Migration der Home-Bildschirm-App.
