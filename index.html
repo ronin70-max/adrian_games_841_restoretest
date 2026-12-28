@@ -455,12 +455,13 @@ btn.addEventListener('click',async()=>{btn.disabled=true;try{
  if(!dbReady)throw Error('Neue Datenbank nicht bereit');if(games.length)throw Error('Neue Datenbank ist nicht leer. Keine automatische Überschreibung.');
  const raw=localStorage.getItem(SOURCE);if(!raw)throw Error('Keine alte 8.3-Sammlung in diesem Safari-Speicher gefunden. Stattdessen JSON importieren.');
  const source=JSON.parse(raw);if(!Array.isArray(source)||!source.length)throw Error('Ungültige alte Sammlung');
- if(new Set(source.map(g=>String(g.id))).size!==source.length)throw Error('Doppelte Spiel-IDs');
+ if(!source.every(g=>g&&typeof g.id==='string'&&g.id&&typeof g.title==='string'&&Array.isArray(g.gallery||[])))throw Error('Ungültige Spiel- oder Bilddaten');
+   if(new Set(source.map(g=>g.id)).size!==source.length)throw Error('Doppelte Spiel-IDs');
  if(!confirm('WICHTIG: Hast du eine aktuelle JSON-Sicherung AUSSERHALB des Browsers? Nur mit OK fortfahren. '+source.length+' Spiele werden in eine NEUE Datenbank kopiert; die alte Sammlung bleibt erhalten.'))return;
  await dbReplace(source);const check=await dbLoad();const byId=new Map(check.map(g=>[String(g.id),g]));const bad=source.find(g=>!checkGame(g,byId.get(String(g.id))));
- if(check.length!==source.length||bad){throw Error('Vollständigkeitsprüfung fehlgeschlagen'+(bad?' bei Spiel-ID '+bad.id:'')+'. Alte Daten unverändert. Neue Datenbank NICHT freigegeben; bitte nicht weiterverwenden.');}
+ if(check.length!==source.length||bad){try{await dbReplace([])}catch{}throw Error('Vollständigkeitsprüfung fehlgeschlagen'+(bad?' bei Spiel-ID '+bad.id:'')+'. Alte Daten unverändert. Neue Datenbank NICHT freigegeben; bitte nicht weiterverwenden.');}
  games=check;render();notify('MIGRATION BESTANDEN: '+games.length+' Spiele und Bilder geprüft. Alte Version-8.3-Daten bleiben unverändert.');
- }catch(e){notify('Migration gestoppt: '+(e.message||e)+'. JSON-Notfallimport bleibt möglich, wenn die Datenbank bereit ist.')}finally{btn.disabled=false}});
+ }catch(e){notify('Migration gestoppt: '+(e.message||e)+'. Neue Datenbank bitte nicht als freigegeben betrachten. Alte 8.3-Daten bleiben erhalten.')}finally{btn.disabled=false}});
 });
 
 initializeStorage();
